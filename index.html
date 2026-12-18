@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lộ trình 7.0</title>
+<meta name="description" content="App học tiếng Anh cá nhân: test xếp lớp, lộ trình A1 đến C1 (IELTS 7.0), flashcard từ vựng, ngữ pháp, trợ lý AI luyện nói và bài thi lên level.">
+<meta name="theme-color" content="#e5383b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lộ trình 7.0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <div>
+    <header class="topbar">
+      <a class="brand" href="#home"><span class="mark">7.0</span>Lộ trình</a>
+      <span class="sp"></span>
+      <span class="pill" id="pillLv">Chưa xếp level</span>
+      <span class="pill flame" id="pillStreak"></span>
+      <a class="iconbtn" href="#settings" aria-label="Cài đặt" id="gear"></a>
+    </header>
+    <main id="view"><p class="mut">Đang tải…</p></main>
+  </div>
+</div>
+<nav class="tabbar" id="tabbar"></nav>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+</body>
+</html>
