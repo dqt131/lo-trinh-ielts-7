@@ -1,5 +1,5 @@
 // Lưu sẵn các file của app để mở được khi không có mạng.
-const CACHE = "lotrinh70-v1";
+const CACHE = "lotrinh70-v2";
 const FILES = ["./", "index.html", "styles.css", "data.js", "app.js", "ai.js", "vendor/anthropic.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 

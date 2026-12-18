@@ -139,7 +139,10 @@ const go = r => { if (location.hash !== "#" + r) location.hash = r; else render(
 const V = html => { $("#view").innerHTML = html; };
 const on = (sel, ev, fn) => { const el = typeof sel === "string" ? $(sel) : sel; if (el) el.addEventListener(ev, fn); };
 const bindGo = () => $$("[data-go]").forEach(b => on(b, "click", () => go(b.dataset.go)));
+// Chặn rời trang khi đang làm dở việc quan trọng (ví dụ bài test): view gán guard = fn(target)
+let guard = null, skipHash = false;
 function render() {
+  guard = null;
   route = (location.hash || "#home").slice(1);
   if (!views[route]) route = "home";
   if (!S.level && !["test", "settings"].includes(route)) route = "welcome";
@@ -150,7 +153,27 @@ function render() {
   views[route]();
   window.scrollTo(0, 0);
 }
-addEventListener("hashchange", render);
+addEventListener("hashchange", () => {
+  if (skipHash) { skipHash = false; return; }
+  const target = (location.hash || "#home").slice(1);
+  if (guard && target !== route) { skipHash = true; location.hash = route; guard(target); return; }
+  render();
+});
+addEventListener("beforeunload", e => { if (guard) { e.preventDefault(); e.returnValue = ""; } });
+// Hộp thoại xác nhận trong app
+function confirmBox(title, text, okLabel, cancelLabel) {
+  return new Promise(res => {
+    const m = document.createElement("div");
+    m.className = "modal";
+    m.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-labelledby="mt"><h3 id="mt">${esc(title)}</h3><p class="mut">${esc(text)}</p><div class="btns"><button class="red" data-a="1">${esc(cancelLabel)}</button><button class="ghost" data-a="0">${esc(okLabel)}</button></div></div>`;
+    const key = e => { if (e.key === "Escape") close(false); };
+    const close = v => { m.parentNode && m.parentNode.removeChild(m); removeEventListener("keydown", key); res(v); };
+    m.addEventListener("click", e => { if (e.target === m) return close(false); const b = e.target.closest("[data-a]"); if (b) close(b.dataset.a === "0"); });
+    addEventListener("keydown", key);
+    document.body.appendChild(m);
+    m.querySelector("[data-a='1']").focus();
+  });
+}
 
 // Minh họa: con đường leo núi 5 chặng tới đỉnh 7.0
 function mountain() {
@@ -245,22 +268,44 @@ views.home = () => {
 };
 
 // ================= Bài test đầu vào =================
+const TKEY = "ielts70-test-progress";
+const loadTest = () => { try { const t = JSON.parse(localStorage.getItem(TKEY)); if (t && Array.isArray(t.ans)) return t; } catch (e) {} return null; };
+const saveTest = t => { try { localStorage.setItem(TKEY, JSON.stringify(t)); } catch (e) {} };
+const clearTest = () => { try { localStorage.removeItem(TKEY); } catch (e) {} };
 views.test = () => {
-  let i = 0; const correct = {}; LV.forEach(l => correct[l] = 0);
-  const qs = PLACEMENT;
+  const qs = PLACEMENT, saved = loadTest();
+  // t.ans[i]: chỉ số đáp án đã chọn, -1 = "Tôi không biết", null = chưa trả lời
+  let t = null;
+  const begin = st => {
+    t = st || { i: 0, ans: qs.map(() => null), started: today() };
+    if (t.i >= qs.length) t.i = qs.length - 1;
+    guard = target => confirmBox("Rời bài test?", `Bạn đang làm câu ${t.i + 1}/${qs.length}. Bài làm đã được lưu, khi quay lại bạn sẽ tiếp tục đúng câu này.`, "Rời khỏi", "Ở lại làm tiếp")
+      .then(ok => { if (ok) { guard = null; go(target); } });
+    draw();
+  };
   const draw = () => {
-    if (i >= qs.length) return finish();
-    const q = qs[i];
-    V(`<div class="center"><div class="qhead"><span>Bài test trình độ</span><span>${i + 1}/${qs.length}</span></div>
-      <div class="bar" style="margin-bottom:26px"><i style="width:${i / qs.length * 100}%"></i></div>
+    if (t.i >= qs.length) return finish();
+    saveTest(t);
+    const q = qs[t.i], sel = t.ans[t.i];
+    V(`<div class="center"><div class="qhead"><span>Bài test trình độ</span><span>${t.i + 1}/${qs.length}</span></div>
+      <div class="bar" style="margin-bottom:26px"><i style="width:${t.i / qs.length * 100}%"></i></div>
       <div class="q">${esc(q.q)}</div>
-      <div class="opts">${q.o.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join("")}</div>
-      <div class="btns"><button class="ghost" id="idk">Tôi không biết</button></div>
-      <p class="small mut" style="margin-top:18px">Đừng đoán bừa. Chọn "Tôi không biết" giúp kết quả sát hơn.</p></div>`);
-    $$(".opt").forEach(b => on(b, "click", () => { if (+b.dataset.k === q.a) correct[q.lv]++; i++; draw(); }));
-    on("#idk", "click", () => { i++; draw(); });
+      <div class="opts" role="radiogroup">${q.o.map((o, k) => `<button class="opt ${sel === k ? "sel" : ""}" role="radio" aria-checked="${sel === k}" data-k="${k}">${esc(o)}</button>`).join("")}
+        <button class="opt idk ${sel === -1 ? "sel" : ""}" role="radio" aria-checked="${sel === -1}" data-k="-1">Tôi không biết</button></div>
+      <div class="testnav"><button class="sec" id="prev" ${t.i === 0 ? "disabled" : ""}>${ic("back")} Câu trước</button><button class="red" id="next" ${sel == null ? "disabled" : ""}>${t.i + 1 < qs.length ? "Câu tiếp" : "Nộp bài"}</button></div>
+      <p class="small mut" style="margin-top:18px">Đừng đoán bừa. Chọn "Tôi không biết" giúp kết quả sát hơn. Bài làm tự lưu sau mỗi câu.</p></div>`);
+    $$(".opt").forEach(b => on(b, "click", () => {
+      t.ans[t.i] = +b.dataset.k; saveTest(t);
+      $$(".opt").forEach(x => { const me = x === b; x.classList.toggle("sel", me); x.setAttribute("aria-checked", me); });
+      $("#next").disabled = false;
+    }));
+    on("#prev", "click", () => { if (t.i > 0) { t.i--; draw(); } });
+    on("#next", "click", () => { if (t.ans[t.i] != null) { t.i++; draw(); } });
   };
   const finish = () => {
+    guard = null; clearTest();
+    const correct = {}; LV.forEach(l => correct[l] = 0);
+    qs.forEach((q, k) => { if (t.ans[k] === q.a) correct[q.lv]++; });
     let place = "A1";
     for (const l of LV) { if (correct[l] >= 4) place = LV[Math.min(LV.indexOf(l) + 1, 4)]; else break; }
     const total = Object.values(correct).reduce((a, b) => a + b, 0);
@@ -273,10 +318,11 @@ views.test = () => {
       <div class="btns"><button class="red" data-go="home">Xem lộ trình của tôi</button></div></div>`);
     bindGo(); $("#pillLv").textContent = "Level " + place;
   };
-  if (S.level) {
+  if (saved) begin(saved); // quay lại đúng câu gần nhất của lần làm trước
+  else if (S.level) {
     V(`<div class="center"><h1>Làm lại bài test?</h1><p class="mut">Level hiện tại là ${S.level}. Làm lại sẽ xếp lại level nhưng giữ nguyên từ vựng và bài đã học.</p><div class="btns"><button class="red" id="go">Làm lại test</button><button class="sec" data-go="home">Quay lại</button></div></div>`);
-    on("#go", "click", draw); bindGo();
-  } else draw();
+    on("#go", "click", () => begin()); bindGo();
+  } else begin();
 };
 
 // ================= Từ vựng =================
