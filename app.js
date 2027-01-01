@@ -156,6 +156,7 @@ function render() {
   $("#pillStreak").innerHTML = ic("flame") + streak();
   const hp = $("#pillHeart"); hp.hidden = !SET.hearts || !S.level; if (!hp.hidden) hp.innerHTML = ic("heart") + hearts();
   stopSpeech(); if (micOn && rec) rec.stop();
+  document.documentElement.dataset.lv = S.level || "A1";
   views[route]();
   window.scrollTo(0, 0);
 }
@@ -214,7 +215,7 @@ views.welcome = () => {
       <div class="btns"><button class="sun" id="start">Làm bài test đầu vào</button><button class="ghost" style="color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4)" id="manual">Tự chọn level</button></div>
       <div id="pick" class="hide" style="margin-top:14px"><select id="lvSel" style="background:#fff;color:#14181d">${LEVELS.map(l => `<option value="${l.id}">${l.id} · ${l.vi} (${l.band})</option>`).join("")}</select><div class="btns"><button class="sun" id="pickOk">Bắt đầu ở level này</button></div></div>
     </div>
-    <div class="art">${mountain()}</div>
+    <div class="art">${ART.scene("A1")}${ART.body("mung", "A1", 190)}</div>
   </section>
   <div class="grid" style="margin-top:18px">
     ${[["cards", "Từ vựng IELTS", "240 từ chia theo level, ôn lại đúng lúc sắp quên."], ["book", "25 chủ điểm ngữ pháp", "Lý thuyết ngắn bằng tiếng Việt, công thức, ví dụ và bài luyện."], ["mic", "Trợ lý luyện nói", "Thi thử Speaking Part 1, 2, 3, sửa lỗi từng câu, chấm band."], ["trophy", "Thi lên level", "Trắc nghiệm và bài viết do AI chấm. Đạt thì lên level."]].map(([i, t, d]) => `<div class="card"><div style="color:var(--red)">${ic(i)}</div><h3 style="margin-top:10px">${t}</h3><p class="small mut" style="margin:0">${d}</p></div>`).join("")}
@@ -344,6 +345,7 @@ function mixed(n, only) {
 
 // ================= Màn làm bài =================
 let P = null;
+const lv0 = l => l || S.level || "A1";
 // o: { title, qs, hearts, onEnd(stat), secs }
 function play(o) {
   if (o.hearts && hearts() <= 0) return noHearts();
@@ -376,9 +378,10 @@ function pnext() {
   if (P.i >= P.q.length) { if (P.o.secs) P.q.push(...mixed(10, "pick")); else return finishPlay(); }
   const q = P.q[P.i]; P.state = "ask"; P.ans = null; phud();
   const B = $("#pbody"); B.scrollTop = 0;
+  $("#play").dataset.hue = q.ui === "card" ? "word" : q.ui === "tip" ? "gram" : q.audio ? "ear" : q.passage ? "read" : q.ui === "match" ? "match" : q.ui === "speak" || q.kind === "dialog" ? "talk" : q.ui === "tiles" ? "build" : q.tgt?.k === "g" ? "gram" : "word";
   const spk = t => synth ? `<button class="spk" data-say="${esc(t)}" aria-label="Nghe">${ic("speaker")}</button>` : "";
   if (q.ui === "card") {
-    const w = q.w; B.innerHTML = `<div class="pin"><p class="pask">Từ mới</p><div class="newcard"><div class="row"><b class="nw">${esc(w[0])}</b>${spk(w[0])}</div><span class="mut">${esc(w[1])}</span><div class="nm">${esc(w[2])}</div><div class="nx">${esc(w[3])} ${spk(w[3])}</div></div></div>`;
+    const w = q.w; B.innerHTML = `<div class="pin"><p class="pask">Từ mới</p><div class="newcard">${ART.PIC[w[0]] ? `<span class="pic">${ART.PIC[w[0]]}</span>` : ART.scene(lv0(q.lv), "60 60 420 200", "cardbg")}<div class="row"><b class="nw">${esc(w[0])}</b>${spk(w[0])}</div><span class="mut">${esc(w[1])}</span><div class="nm">${esc(w[2])}</div><div class="nx">${esc(w[3])} ${spk(w[3])}</div></div></div>`;
     foot("Đã xem"); bindSay(); if (env().audio) say(w[0]); return;
   }
   if (q.ui === "tip") {
@@ -386,13 +389,15 @@ function pnext() {
     foot("Vào bài"); return;
   }
   const gap = t => esc(t).replace("___", `<span class="gap"></span>`);
-  let h = `<div class="pin"><p class="pask">${esc(q.ask)}</p>`;
+  const sc = q.big || q.audio || q.text;
+  let h = `<div class="pin"><div class="qst-stage"><p class="pask">${esc(q.ask)}</p>`;
   if (q.passage) h += `<div class="passage">${esc(q.passage)}</div>`;
   if (q.audio) h += `<div class="aud"><button class="sun" data-say="${esc(q.audio)}">${ic("speaker")} Nghe</button><button class="sec" data-say="${esc(q.audio)}" data-slow="1">Nghe chậm</button></div>`;
   if (q.big) h += `<div class="pbig">${esc(q.big)} ${q.say ? spk(q.say) : ""}</div>`;
   if (q.text) h += `<div class="ptext">${gap(q.text)}</div>`;
   if (q.hint) h += `<p class="phint">Gợi ý: ${esc(q.hint)}</p>`;
-  if (q.ui === "pick") h += `<div class="picks ${q.o.length === 2 ? "two" : ""}">${q.o.map((o, k) => `<button data-k="${k}"><kbd>${k + 1}</kbd><span>${esc(o)}</span></button>`).join("")}</div>`;
+  h += `${sc ? `<span class="qm">${nghe("vui", 74)}</span>` : ""}</div>`;
+  if (q.ui === "pick") h += `<div class="picks ${q.o.length === 2 ? "two" : ""}">${q.o.map((o, k) => `<button data-k="${k}"><kbd>${"ABCD"[k]}</kbd><span>${esc(o)}</span></button>`).join("")}</div>`;
   if (q.ui === "type") h += `<textarea id="ptype" rows="${q.audio ? 2 : 1}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Câu trả lời" placeholder="Gõ tiếng Anh ở đây"></textarea>`;
   if (q.ui === "tiles") h += `<div class="lay ${q.join ? "" : "let"}" id="lay" aria-live="polite"></div><div class="tiles ${q.join ? "" : "let"}">${q.tiles.map((t, k) => `<button data-k="${k}">${esc(t)}</button>`).join("")}</div>`;
   if (q.ui === "tap") h += `<div class="taps">${q.words.map((w, k) => `<button data-k="${k}">${esc(w)}</button>`).join("")}</div>`;
@@ -453,7 +458,7 @@ function pgo() {
     if (P.o.hearts && SET.hearts) { hearts(); if (S.hearts.n === HMAX) S.hearts.t = Date.now(); S.hearts.n = Math.max(0, S.hearts.n - 1); if (!S.hearts.n) P.dead = true; }
     if (!P.o.secs && !q.retry) { const n = again(q); if (n) { n.retry = true; P.q.push(n); } }
   }
-  save(); tone(ok); phud();
+  save(); tone(ok); phud(); if (ok && P.combo % 5 === 0) ART.party(26);
   $$("#pbody .picks button, #pbody .taps button").forEach((b, k) => { b.disabled = true; if (k === q.a) b.classList.add("good"); else if (k === P.ans) b.classList.add("no"); });
   const ta = $("#ptype"); if (ta) ta.readOnly = true; $("#pskip")?.remove();
   if (P.o.secs) { setTimeout(() => { if (P && P.q[P.i] === q) { P.i++; pnext(); } }, ok ? 260 : 900); return; }
@@ -477,11 +482,11 @@ function finishPlay() {
   if (p.o.heal && SET.hearts) { hearts(); S.hearts.n = Math.min(HMAX, S.hearts.n + 1); }
   const note = p.o.onEnd ? p.o.onEnd({ acc, ok: p.ok, n, p }) : ""; save(); tone("end");
   P.state = "over"; $("#play").className = ""; const mins = Math.max(1, Math.round((Date.now() - p.t0) / 60000)), hit = before < SET.goal && d.xp >= SET.goal;
-  $("#play").innerHTML = `<div class="pend"><div>${nghe(acc >= .6 ? "mung" : "vui", 150)}<h1>${p.o.secs ? `${p.ok} câu đúng trong ${p.o.secs} giây` : clean ? "Không sai câu nào!" : acc >= .8 ? "Làm tốt lắm!" : "Xong một bài!"}</h1>
+  $("#play").innerHTML = `<div class="pend"><div><div class="endart">${ART.scene(S.level)}${ART.body(acc >= .6 ? "mung" : "vui", S.level, 190)}</div><h1>${p.o.secs ? `${p.ok} câu đúng trong ${p.o.secs} giây` : clean ? "Không sai câu nào!" : acc >= .8 ? "Làm tốt lắm!" : "Xong một bài!"}</h1>
     <p class="mut">${note || (hit ? "Bạn vừa đạt mục tiêu hôm nay." : "Lần sau vào lại, bài này sẽ có bộ câu hỏi khác.")}</p>
     <dl class="sum"><div><dt>XP</dt><dd>+${xp}</dd></div><div><dt>Độ chính xác</dt><dd>${Math.round(acc * 100)}%</dd></div><div><dt>Chuỗi đúng</dt><dd>${p.top}</dd></div><div><dt>Thời gian</dt><dd>${mins} phút</dd></div></dl>
     ${quests().map(q => `<div class="qst"><span>${esc(q.t)}</span><div class="bar"><i style="width:${q.n / q.max * 100}%"></i></div><b>${q.n}/${q.max}</b></div>`).join("")}</div></div><div class="pfoot"><button class="red" id="pgo">Xong</button></div>`;
-  on("#pgo", "click", () => closePlay());
+  on("#pgo", "click", () => closePlay()); if (acc >= .6) ART.party(60);
 }
 function noHearts() {
   const m = document.createElement("div"); m.className = "modal"; const wait = Math.max(1, Math.ceil((HMIN * 60000 - (Date.now() - S.hearts.t)) / 60000));
@@ -506,13 +511,14 @@ views.home = () => {
   const d = day(), xp = d.xp || 0, locked = vi > ci && !S.goalReached, due = dueCards().length;
   const hill = u => STEPS.map(([k, t, i], n) => {
     const done = nodeDone(lv, u, k), now = u === cu && k === ck, can = !locked && (done || now || vi < ci || k === "x"), sub = k === "g" ? GRAMMAR[lv][u].t : k === "x" && !done && !now ? "Học vượt: qua bài này là xong chặng" : t, lab = k === "g" ? "Ngữ pháp" : t;
-    return `<button class="ter t${n} ${done ? "done" : now ? "now" : ""}" data-n="${u},${k}" ${can ? "" : "disabled"}>${now ? `<span class="on-ter">${nghe("vui", 58)}</span>` : ""}<span class="ti">${ic(done ? "check" : can ? i : "lock")}</span><span class="tt"><b>${lab}</b>${sub !== lab ? `<small>${esc(sub)}</small>` : ""}</span>${S.path[nid(lv, u, k)] ? `<span class="rice" aria-label="Đã học ${S.path[nid(lv, u, k)]} lần">${"●".repeat(S.path[nid(lv, u, k)])}</span>` : ""}</button>`; }).reverse().join("");
+    return `<button class="ter t${n} ${done ? "done" : now ? "now" : ""}" data-n="${u},${k}" ${can ? "" : "disabled"}>${now ? `<span class="on-ter">${ART.body("vui", lv, 74)}</span>` : ""}<span class="ti">${ic(done ? "check" : can ? i : "lock")}</span><span class="tt"><b>${lab}</b>${sub !== lab ? `<small>${esc(sub)}</small>` : ""}</span>${S.path[nid(lv, u, k)] ? `<span class="rice" aria-label="Đã học ${S.path[nid(lv, u, k)]} lần">${"●".repeat(S.path[nid(lv, u, k)])}</span>` : ""}</button>`; }).reverse().join("");
+  document.documentElement.dataset.lv = lv;
   V(`<div class="homegrid"><div>
-    <div class="goal"><div>${nghe(xp >= SET.goal ? "mung" : "vui", 76)}</div><div class="grow"><b>${xp >= SET.goal ? "Đạt mục tiêu hôm nay!" : `Còn ${SET.goal - xp} XP nữa là đạt mục tiêu`}</b><div class="bar"><i style="width:${Math.min(100, xp / SET.goal * 100)}%"></i></div><small>${xp}/${SET.goal} XP hôm nay</small></div></div>
+    <section class="stage">${ART.scene(lv)}<div class="bub"><b>${xp >= SET.goal ? "Đạt mục tiêu hôm nay rồi!" : xp ? `Còn ${SET.goal - xp} XP nữa thôi!` : "Mình đi tiếp nhé, Quang!"}</b><div class="bar"><i style="width:${Math.min(100, xp / SET.goal * 100)}%"></i></div><small>${xp}/${SET.goal} XP hôm nay</small></div><div class="stm">${ART.body(xp >= SET.goal ? "mung" : "vui", lv)}</div><div class="stt"><span>Level ${lv}</span><h1>${info.vi}</h1></div></section>
     <div class="seg" role="tablist">${LV.map(l => `<button data-l="${l}" class="${l === lv ? "on" : ""}">${l}${l === S.level ? " · đang học" : ""}</button>`).join("")}</div>
-    <h1 class="lvh">${info.vi}</h1><p class="mut">${esc(info.goal)} Tương đương ${info.band}.</p>
-    ${CH[lv].map((name, u) => { const dn = STEPS.filter(([k]) => nodeDone(lv, u, k)).length; return `<section class="chang ${u === openU ? "open" : ""}"><button class="chh" data-u="${u}" aria-expanded="${u === openU}"><span class="num">${u + 1}</span><span class="grow"><b>${name}</b><small>${esc(GRAMMAR[lv][u].t)}</small></span><span class="badge ${dn === 5 ? "ok" : ""}">${dn}/5</span></button>${u === openU ? `<div class="hill">${hill(u)}</div>` : ""}</section>`; }).join("")}
-    ${locked ? `<p class="note">Level ${lv} mở khi bạn thi đạt level ${LV[vi - 1]}.</p>` : vi === ci ? `<section class="chang"><button class="chh" data-go="exam"><span class="num">${ic("trophy")}</span><span class="grow"><b>Thi lên level</b><small>${canUnlockExam(lv) ? "Bạn đã đủ điều kiện thi" : "Xem điều kiện mở bài thi"}</small></span></button></section>` : ""}
+    <p class="mut lvp">${esc(info.goal)} Tương đương ${info.band}.</p>
+    ${CH[lv].map((name, u) => { const dn = STEPS.filter(([k]) => nodeDone(lv, u, k)).length; return `<section class="chang ${u === openU ? "open" : ""}"><button class="chh" data-u="${u}" aria-expanded="${u === openU}">${ART.scene(lv, `${u * 125} 130 300 200`, "thumb")}<span class="num">${u + 1}</span><span class="grow"><b>${name}</b><small>${esc(GRAMMAR[lv][u].t)}</small></span><span class="badge ${dn === 5 ? "ok" : ""}">${dn}/5</span></button>${u === openU ? `<div class="hill">${ART.scene(lv, `${u * 100} 0 400 330`, "bg")}${hill(u)}</div>` : ""}</section>`; }).join("")}
+    ${locked ? `<p class="note">Level ${lv} mở khi bạn thi đạt level ${LV[vi - 1]}.</p>` : vi === ci ? `<section class="chang"><button class="chh gate" data-go="exam"><span class="num">${ic("trophy")}</span><span class="grow"><b>Thi lên level</b><small>${canUnlockExam(lv) ? "Bạn đã đủ điều kiện thi" : "Xem điều kiện mở bài thi"}</small></span></button></section>` : ""}
   </div><aside class="sidecol">
     <div class="card white"><h3>Nhiệm vụ hôm nay</h3>${quests().map(q => `<div class="qst"><span>${esc(q.t)}</span><div class="bar"><i style="width:${q.n / q.max * 100}%"></i></div><b>${q.n}/${q.max}</b></div>`).join("")}</div>
     ${due ? `<button class="item linky" data-go="vocab"><span class="num">${due}</span><span class="grow"><b>Từ cần ôn hôm nay</b></span></button>` : ""}
@@ -534,7 +540,7 @@ views.practice = () => {
     ["mix", "bolt", "Trộn nhanh 12 câu", "Mọi dạng bài, lấy từ những chặng bạn đã tới."], ["fix", "check", "Sửa lỗi sai", S.miss.length ? `${S.miss.length} lỗi đang chờ, mỗi lỗi hỏi lại bằng câu khác.` : "Chưa có lỗi nào. Làm sai ở đâu, app sẽ ghi lại ở đây."],
     ["rush", "flame", "60 giây chạy nước rút", S.best.rush ? `Kỷ lục của bạn: ${S.best.rush} câu đúng.` : "Trả lời đúng nhiều nhất có thể."], ["ear", "speaker", "Luyện nghe", au ? "Nghe chọn nghĩa, chép chính tả, đối đáp." : "Trình duyệt này chưa có giọng đọc tiếng Anh."],
     ["gram", "book", "Ngữ pháp tổng hợp", "Câu mới ghép ngẫu nhiên từ các chủ điểm đã học."], ["read", "cards", "Đọc hiểu", "Bài đọc ngắn kèm câu hỏi kiểu True, False, Not given."], ["ai", "mic", "Đề mới từ AI", hasAI() ? `10 câu viết riêng cho level ${S.level}.` : "Cần API key Claude trong Cài đặt."]];
-  V(`<h1>Luyện tập</h1><p class="mut">Các bài ở đây không trừ tim.</p><div class="prac">${M.map(([id, i, t, s]) => `<button data-p="${id}" ${(id === "fix" && !S.miss.length) || (id === "ear" && !au) || (id === "ai" && !hasAI()) ? "disabled" : ""}><span class="ti">${ic(i)}</span><span><b>${t}</b><small>${s}</small></span></button>`).join("")}</div>
+  V(`<section class="stage slim">${ART.scene(S.level)}<div class="stm">${ART.body("vui", S.level, 130)}</div><div class="stt"><h1>Luyện tập</h1><span>Các bài ở đây không trừ tim</span></div></section><div class="prac">${M.map(([id, i, t, s]) => `<button class="pc-${id}" data-p="${id}" ${(id === "fix" && !S.miss.length) || (id === "ear" && !au) || (id === "ai" && !hasAI()) ? "disabled" : ""}><span class="ti">${ic(i)}</span><span><b>${t}</b><small>${s}</small></span></button>`).join("")}</div>
     <h2 style="margin-top:28px">Kho học</h2><div class="list"><button class="item linky" data-go="vocab"><span class="num">${ic("cards")}</span><span class="grow"><b>Thẻ từ và sổ từ</b><small>${due ? due + " từ đến hạn ôn" : "Xem, tìm và thêm từ"}</small></span></button><button class="item linky" data-go="grammar"><span class="num">${ic("book")}</span><span class="grow"><b>Sổ tay ngữ pháp</b><small>25 chủ điểm, công thức và ví dụ</small></span></button></div><div id="pout"></div>`);
   bindGo();
   $$("[data-p]").forEach(b => on(b, "click", async () => { const p = b.dataset.p;
@@ -550,7 +556,7 @@ views.practice = () => {
 views.me = () => {
   const days = [...Array(7)].map((_, i) => { const k = addDays(i - 6), x = S.days[k] || {}; return { k, xp: x.xp || 0 }; }), mx = Math.max(SET.goal, ...days.map(x => x.xp)), T = totalXP(), D = Object.values(S.days), learned = Object.values(S.srs).filter(s => s.box >= 2).length, gates = LV.reduce((a, l) => a + CH[l].filter((_, u) => S.path[nid(l, u, "x")]).length, 0);
   const wd = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"], BD = [["Bén rễ", "Giữ chuỗi 7 ngày", streak(), 7], ["Cây cổ thụ", "Giữ chuỗi 30 ngày", streak(), 30], ["Túi khôn", "Nhớ 100 từ", learned, 100], ["Từ điển sống", "Nhớ 240 từ", learned, 240], ["Người mở đường", "Qua 5 chặng", gates, 5], ["Vững tay", "Đúng liên tiếp 15 câu", Math.max(0, ...D.map(x => x.combo || 0)), 15], ["Nước rút", "25 câu đúng trong 60 giây", S.best.rush || 0, 25], ["Nghìn bước", "Đạt 1000 XP", T, 1000]];
-  V(`<div class="mehead">${nghe("vui", 110)}<div><h1>Quang</h1><p class="mut">Level ${S.level}, ${lvInfo(S.level).band}. Mục tiêu IELTS 7.0.</p></div><a class="iconbtn" href="#settings" aria-label="Cài đặt">${ic("gear")}</a></div>
+  V(`<section class="stage slim">${ART.scene(S.level)}<div class="stm">${ART.body("mung", S.level, 140)}</div><div class="stt"><h1>Quang</h1><span>Level ${S.level}, mục tiêu IELTS 7.0</span></div></section>
     <dl class="sum"><div><dt>Chuỗi ngày</dt><dd>${streak()}</dd></div><div><dt>Tổng XP</dt><dd>${T}</dd></div><div><dt>Từ đã nhớ</dt><dd>${learned}</dd></div><div><dt>Chặng đã qua</dt><dd>${gates}/25</dd></div></dl>
     <div class="card white"><h3>7 ngày qua</h3><div class="wk">${days.map(x => `<div><span>${x.xp || ""}</span><i class="${x.xp >= SET.goal ? "hit" : ""}" style="height:${Math.max(4, x.xp / mx * 96)}px"></i><small>${wd[new Date(x.k + "T12:00").getDay()]}</small></div>`).join("")}</div><p class="small mut">Cột vàng là ngày đạt mục tiêu ${SET.goal} XP.</p></div>
     <h2 style="margin-top:26px">Dấu mốc</h2><div class="bdg">${BD.map(([t, s, n, m]) => `<div class="${n >= m ? "got" : ""}"><span class="ti">${ic(n >= m ? "trophy" : "lock")}</span><div><b>${t}</b><small>${s} (${Math.min(n, m)}/${m})</small></div></div>`).join("")}</div>
