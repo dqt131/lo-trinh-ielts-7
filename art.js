@@ -1,9 +1,9 @@
 // Tranh minh họa vẽ riêng cho app: 5 khung cảnh theo level, bạn nghé Mộc, hiệu ứng ăn mừng.
 window.ART = (() => {
   const TH = {
-    A1: { sky: ["#ff9f80", "#ffe9b5"], sun: "#fff4c9", hill: ["#ef9f8c", "#cf6f74", "#8c4562"], cloud: "#fff3e0" },
-    A2: { sky: ["#3aaee6", "#d2f4ff"], sun: "#fff3b8", hill: ["#8fd0df", "#4aa3b5", "#1f6d80"], cloud: "#ffffff" },
-    B1: { sky: ["#f2604c", "#ffc978"], sun: "#ffe694", hill: ["#d2605a", "#8a3c58", "#4c2646"], cloud: "#ffdcae" },
+    A1: { sky: ["#6fa8ff", "#e4efff"], sun: "#fffbe6", hill: ["#a9c4f7", "#7596e6", "#4560b8"], cloud: "#ffffff" },
+    A2: { sky: ["#3f8df0", "#cfe8ff"], sun: "#fff8d6", hill: ["#93bdf3", "#5288d8", "#2b56a8"], cloud: "#ffffff" },
+    B1: { sky: ["#3c56cf", "#b9c8ff"], sun: "#f6f0ff", hill: ["#8499ec", "#4f63c8", "#2b3a8f"], cloud: "#e3e9ff" },
     B2: { sky: ["#5363dc", "#d3c4ff"], sun: "#fff0fb", hill: ["#9a92e8", "#6858c4", "#3d3190"], cloud: "#efe9ff" },
     C1: { sky: ["#10143f", "#5558b5"], sun: "#fdf3c8", hill: ["#454d9f", "#2d3580", "#191f58"], cloud: "#8287d6" }
   };
@@ -18,10 +18,10 @@ window.ART = (() => {
   function scene(lv, vb = "0 0 800 360", cls = "") {
     const t = TH[lv], id = "sk" + ++uid, [a, b, c] = t.hill, moon = lv === "C1";
     const extra = {
-      A1: house(520, 262, 1, "#ffe3b3", "#7a2f3e", "#ffb84a") + house(620, 276, .7, "#ffd79c", "#8a3a45", "#fff0b8") + bamboo(730, 330, 1.1, "#5d2b4c") + bamboo(46, 334, 1, "#5d2b4c") + `<path d="M210 318q60-44 120 0" stroke="#f3c07a" stroke-width="9" fill="none"/><path d="M222 310v20M250 299v30M290 299v30M318 310v20" stroke="#f3c07a" stroke-width="4"/>`,
-      A2: `<path d="M0 288q200-22 400 0t400-6v78H0z" fill="#e6fbff" opacity=".55"/><path d="M0 304q200-16 400 2t400-6v60H0z" fill="#5cc0d6"/><path d="M60 326h70M240 342h90M470 326h60M640 344h90" stroke="#d9f8ff" stroke-width="4" stroke-linecap="round"/>` + boat(300, 312, 1.1) + boat(560, 322, .8) + house(690, 290, .9, "#fff1d0", "#c8473f", "#57b8cc") + bamboo(40, 320, 1, "#17576a"),
-      "A2+": [[90, 300, 1], [250, 318, .8], [700, 300, 1.1], [560, 322, .7]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0Q-6-40 4-70M0-34l-24-24M2-46l26-22" stroke="#5a2c4f" stroke-width="8" fill="none" stroke-linecap="round"/><g fill="#ffd3e2"><circle cx="4" cy="-84" r="26"/><circle cx="-26" cy="-66" r="20"/><circle cx="32" cy="-74" r="22"/></g><g fill="#ff9dbd"><circle cx="-8" cy="-76" r="9"/><circle cx="20" cy="-90" r="8"/><circle cx="34" cy="-66" r="7"/></g></g>`).join("") + house(410, 300, .95, "#fff0e0", "#8d3c63", "#ffcf6b"),
-      B1: [30, 86, 130, 196, 560, 616, 668, 730, 780].map((x, i) => pine(x, 306 + (i % 3) * 12, 1 + (i % 2) * .35, i % 2 ? "#351a36" : "#5f2c4b")).join("") + house(400, 292, .85, "#ffd596", "#3c1d3a", "#fff1a8"),
+      A1: house(520, 262, 1, "#f3f6ff", "#34479c", "#ffb84a") + house(620, 276, .7, "#e2e9ff", "#4055ad", "#fff0b8") + bamboo(730, 330, 1.1, "#2c3f8c") + bamboo(46, 334, 1, "#2c3f8c") + `<path d="M210 318q60-44 120 0" stroke="#dbe5ff" stroke-width="9" fill="none"/><path d="M222 310v20M250 299v30M290 299v30M318 310v20" stroke="#dbe5ff" stroke-width="4"/>`,
+      A2: `<path d="M0 288q200-22 400 0t400-6v78H0z" fill="#e6fbff" opacity=".55"/><path d="M0 304q200-16 400 2t400-6v60H0z" fill="#6ba6ee"/><path d="M60 326h70M240 342h90M470 326h60M640 344h90" stroke="#d9f8ff" stroke-width="4" stroke-linecap="round"/>` + boat(300, 312, 1.1) + boat(560, 322, .8) + house(690, 290, .9, "#f3f6ff", "#3c5fc0", "#8db4f5") + bamboo(40, 320, 1, "#234a94"),
+      "A2+": [[90, 300, 1], [250, 318, .8], [700, 300, 1.1], [560, 322, .7]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0Q-6-40 4-70M0-34l-24-24M2-46l26-22" stroke="#35428f" stroke-width="8" fill="none" stroke-linecap="round"/><g fill="#dfe3ff"><circle cx="4" cy="-84" r="26"/><circle cx="-26" cy="-66" r="20"/><circle cx="32" cy="-74" r="22"/></g><g fill="#a9b2fb"><circle cx="-8" cy="-76" r="9"/><circle cx="20" cy="-90" r="8"/><circle cx="34" cy="-66" r="7"/></g></g>`).join("") + house(410, 300, .95, "#f4f5ff", "#4653b4", "#ffcf6b"),
+      B1: [30, 86, 130, 196, 560, 616, 668, 730, 780].map((x, i) => pine(x, 306 + (i % 3) * 12, 1 + (i % 2) * .35, i % 2 ? "#1d2a70" : "#33449c")).join("") + house(400, 292, .85, "#e6ebff", "#1f2c74", "#fff1a8"),
       B2: `<path d="M560 130l120-20 60 130v120H540z" fill="#5547b3"/><path class="fall" d="M618 122h40l14 190h-66z" fill="#eef3ff"/><path d="M628 130v170M646 130v176" stroke="#b9c4ff" stroke-width="4" stroke-dasharray="26 14" class="flow"/><ellipse cx="640" cy="318" rx="84" ry="16" fill="#dfe6ff"/>` + [60, 120, 210, 470, 770].map((x, i) => pine(x, 316 + (i % 2) * 10, 1 + (i % 2) * .2, "#2d2473")).join(""),
       C1: [[60, 40], [130, 90], [220, 34], [300, 110], [380, 52], [470, 88], [610, 30], [690, 96], [760, 50], [180, 130], [540, 132]].map(([x, y], i) => `<path class="tw" style="animation-delay:${i * .3}s" d="M${x} ${y - 7}l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff3c0"/>`).join("") + `<path d="M330 170 400 70l70 100z" fill="#6a71cc"/><path d="M400 70l24 34-14-4-10 12-12-10-12 2z" fill="#fff"/><path d="M400 70V34" stroke="#fff" stroke-width="4"/><path d="M400 34h34l-8 9 8 9h-34z" fill="#ff5a4f"/>` + [0, 180, 380, 600].map((x, i) => `<path d="M${x - 30} 320q30-44 80-24 30-36 84-4 50-18 70 28v60H${x - 30}z" fill="#a9aef0" opacity="${.35 + i % 2 * .2}"/>`).join("")
     }[lv];
@@ -46,7 +46,7 @@ window.ART = (() => {
   function party(n = 44) {
     if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
     const w = document.createElement("div"); w.className = "party"; w.setAttribute("aria-hidden", "true");
-    const cs = ["#ffc93c", "#ff6b57", "#2fb5c7", "#a78bfa", "#ff9ecb", "#fff0b8"];
+    const cs = ["#5b7cff", "#9db4ff", "#a78bfa", "#ffd24a", "#dfe7ff", "#3fa9f5"];
     w.innerHTML = [...Array(n)].map((_, i) => `<i style="left:${Math.random() * 100}%;background:${cs[i % 6]};--dx:${Math.random() * 160 - 80}px;--r:${Math.random() * 900 - 450}deg;animation-delay:${Math.random() * .5}s;animation-duration:${1.6 + Math.random() * 1.4}s"></i>`).join("");
     document.body.appendChild(w); setTimeout(() => w.remove(), 3800);
   }

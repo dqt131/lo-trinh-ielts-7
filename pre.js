@@ -78,4 +78,4 @@ READS["A2+"] = [
     () => { const [b, ...o] = v.split(" "); return Q(`${s} went to ${p} ___ ${o.join(" ")}.`, `to ${b}`, [`for ${b}`, b], "Chỉ mục đích: to + động từ nguyên mẫu.", b); },
     () => Q(`${s} went to ${p} ___ ${n}.`, "for", ["to", "for to"], "Chỉ mục đích với danh từ: for + danh từ.")])(); };
 })();
-ART.TH["A2+"] = { sky: ["#ff8fb1", "#ffe3d3"], sun: "#fff6d6", hill: ["#f2a3bb", "#c9688f", "#71386a"], cloud: "#fff" };
+ART.TH["A2+"] = { sky: ["#7b8cf5", "#e6e5ff"], sun: "#fffaf0", hill: ["#b4b9f8", "#8088e2", "#4a51ae"], cloud: "#ffffff" };
