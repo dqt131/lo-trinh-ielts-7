@@ -1,7 +1,7 @@
 {
   "name": "Lộ trình IELTS 7.0",
   "short_name": "Lộ trình 7.0",
-  "description": "Học tiếng Anh theo level từ A1 đến IELTS 7.0: test xếp lớp, từ vựng, ngữ pháp, luyện nói với AI, thi lên level.",
+  "description": "Học tiếng Anh theo 6 bậc từ Beginner đến Advanced: test xếp lớp, từ vựng, ngữ pháp, luyện nói với AI, thi lên bậc.",
   "lang": "vi",
   "start_url": "./#home",
   "scope": "./",

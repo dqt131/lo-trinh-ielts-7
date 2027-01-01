@@ -5,7 +5,7 @@ window.LEVELS = [
   { id: "A1", name: "Beginner", vi: "Mới bắt đầu", band: "IELTS dưới 3.0", goal: "Giao tiếp câu đơn giản về bản thân, gia đình, sinh hoạt hằng ngày." },
   { id: "A2", name: "Elementary", vi: "Sơ cấp", band: "IELTS 3.0 – 3.5", goal: "Kể chuyện quá khứ, so sánh, nói về kế hoạch và các tình huống quen thuộc." },
   { id: "B1", name: "Intermediate", vi: "Trung cấp", band: "IELTS 4.0 – 5.0", goal: "Trình bày ý kiến có lý do, dùng câu điều kiện, bị động, câu tường thuật." },
-  { id: "B2", name: "Upper-intermediate", vi: "Trung cao cấp", band: "IELTS 5.5 – 6.5", goal: "Lập luận mạch lạc về chủ đề xã hội, dùng từ vựng học thuật và liên từ đa dạng." },
+  { id: "B2", name: "Upper-Intermediate", vi: "Trung cao cấp", band: "IELTS 5.5 – 6.5", goal: "Lập luận mạch lạc về chủ đề xã hội, dùng từ vựng học thuật và liên từ đa dạng." },
   { id: "C1", name: "Advanced", vi: "Cao cấp", band: "IELTS 7.0+", goal: "Diễn đạt linh hoạt, chính xác, dùng cấu trúc nâng cao: đạt mục tiêu IELTS 7.0." }
 ];
 

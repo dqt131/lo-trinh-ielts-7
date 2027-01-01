@@ -366,3 +366,4 @@ h1,h2,h3,.pask,.pbig,.nw,.sum dd{font-family:"Bricolage Grotesque","Be Vietnam P
 @media(prefers-reduced-motion:reduce){.scn *,.mbody *{animation:none!important}}
 .ter{padding-top:20px;min-height:84px}.ter .ti{background:rgba(255,255,255,.75)}.ter:disabled .ti{background:rgba(255,255,255,.4)}
 @media(max-width:600px){.ter::after{display:none}}
+[data-lv="A2+"]{--ac:#b03a72;--t4c:#ffe6ee;--t3c:#ffd0de;--t2c:#ffb5cb;--t1c:#fb9ab8;--t0c:#ee82a6;--tint:light-dark(#fff0f5,#1d1319)}
