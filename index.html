@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lộ trình 7.0</title>
-<meta name="description" content="App học tiếng Anh cá nhân: test xếp lớp, lộ trình A1 đến C1 (IELTS 7.0), flashcard từ vựng, ngữ pháp, trợ lý AI luyện nói và bài thi lên level.">
-<meta name="theme-color" content="#e5383b">
+<meta name="description" content="App học tiếng Anh cá nhân: test xếp lớp, lộ trình 6 bậc từ Beginner đến Advanced (IELTS 7.0), flashcard từ vựng, ngữ pháp, trợ lý AI luyện nói và bài thi lên bậc.">
+<meta name="theme-color" content="#4257d6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -25,8 +25,9 @@
     <header class="topbar">
       <a class="brand" href="#home"><span class="mark">7.0</span>Lộ trình</a>
       <span class="sp"></span>
-      <span class="pill" id="pillLv">Chưa xếp level</span>
-      <span class="pill flame" id="pillStreak"></span>
+      <span class="pill" id="pillLv">Chưa xếp bậc</span>
+      <span class="pill flame" id="pillStreak" title="Chuỗi ngày học"></span>
+      <span class="pill hp" id="pillHeart" title="Tim" hidden></span>
       <a class="iconbtn" href="#settings" aria-label="Cài đặt" id="gear"></a>
     </header>
     <main id="view"><p class="mut">Đang tải…</p></main>
@@ -34,6 +35,10 @@
 </div>
 <nav class="tabbar" id="tabbar"></nav>
 <script src="data.js"></script>
+<script src="bank.js"></script>
+<script src="art.js"></script>
+<script src="gen.js"></script>
+<script src="pre.js"></script>
 <script src="app.js"></script>
 <script>
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
